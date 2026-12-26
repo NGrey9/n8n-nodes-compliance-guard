@@ -300,7 +300,7 @@ describe('n8n Community Node Packaging, Workflow Schema & Security Hygiene', () 
       assert.equal(Buffer.compare(rootBuf, docsBuf), 0, `docs/workflows/${wf} must stay byte-identical to workflows/${wf}`);
     }
 
-    // Zero external CDN, zero inline style=, zero inline on* handlers, zero raw HTML sinks
+    // Zero external CDN, zero inline style=, zero inline on* handlers, Strict CSP, zero raw HTML sinks
     const htmlPages = ['index.html', 'privacy.html', 'terms.html'];
     for (const page of htmlPages) {
       const html = fs.readFileSync(path.join(docsDir, page), 'utf8');
@@ -308,10 +308,91 @@ describe('n8n Community Node Packaging, Workflow Schema & Security Hygiene', () 
       assert.equal(/\son[a-z]+\s*=/i.test(html), false, `Inline event handler disallowed in docs/${page}`);
       assert.equal(/<script[^>]+src\s*=\s*["']https?:\/\//i.test(html), false, `External script CDN disallowed in docs/${page}`);
       assert.equal(/<link[^>]+href\s*=\s*["']https?:\/\//i.test(html), false, `External stylesheet CDN disallowed in docs/${page}`);
+      assert.match(html, /http-equiv="Content-Security-Policy"/i, `Strict CSP meta tag required in docs/${page}`);
+      assert.match(html, /default-src 'none'/, `CSP default-src 'none' required in docs/${page}`);
+      assert.match(html, /script-src 'self'/, `CSP script-src 'self' required in docs/${page}`);
+      assert.match(html, /style-src 'self'/, `CSP style-src 'self' required in docs/${page}`);
+      assert.match(html, /connect-src 'none'/, `CSP connect-src 'none' required in docs/${page}`);
+      assert.match(html, /object-src 'none'/, `CSP object-src 'none' required in docs/${page}`);
+      assert.match(html, /rel="icon"[^>]+favicon\.svg/i, `favicon.svg link required in docs/${page}`);
     }
 
+    const indexHtml = fs.readFileSync(path.join(docsDir, 'index.html'), 'utf8');
+    assert.ok(indexHtml.includes('https://ngrey9.github.io/veristack-studio/#services'), 'Services CTA required');
+    assert.ok(indexHtml.includes('https://github.com/NGrey9/n8n-nodes-compliance-guard'), 'GitHub CTA required');
+    assert.ok(indexHtml.includes('v1.1.0'), 'v1.1.0 workbench version marker required');
+
     const appJs = fs.readFileSync(path.join(docsDir, 'app.js'), 'utf8');
-    const rawSinkRe = new RegExp(`\\b(${['inner', 'HTML'].join('')}|${['outer', 'HTML'].join('')}|${['document\\.', 'write'].join('')})\\b`);
-    assert.equal(rawSinkRe.test(appJs), false, 'Raw HTML DOM sink disallowed in docs/app.js');
+    const rawSinkRe = new RegExp(`\\b(${['inner', 'HTML'].join('')}|${['outer', 'HTML'].join('')}|${['insertAdjacent', 'HTML'].join('')}|${['document\\.', 'write'].join('')}|${['ev', 'al'].join('')}\\s*\\()`);
+    assert.equal(rawSinkRe.test(appJs), false, 'Raw HTML DOM sink or eval disallowed in docs/app.js');
+    assert.equal(/\bfetch\s*\(/i.test(appJs), false, 'fetch() disallowed under strict connect-src none in docs/app.js');
+    assert.equal(/\sstyle\s*=/i.test(appJs), false, 'Inline style= disallowed in docs/app.js');
+  });
+
+  it('verifies docs/app.js v1.1.0 Interactive Workbench across all 3 n8n operations, workflow JSON export & XSS safety', () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const wb = require(path.join(PKG_ROOT, 'docs', 'app.js')) as {
+      WORKBENCH_VERSION: string;
+      getPresets: () => Record<string, { defaultPayload: string; cleanPayload: string; nodeName: string; workflowFile: string }>;
+      buildSampleWorkflow: (k: string) => N8nWorkflowFile;
+      runOperation: (k: string, raw: string) => {
+        status: string;
+        badge: string;
+        nodeOutput: Record<string, unknown>;
+      };
+    };
+
+    assert.equal(wb.WORKBENCH_VERSION, '1.1.0');
+    const presets = wb.getPresets();
+
+    // 1. EU CRA Art. 14 SBOM Gate
+    const craFail = wb.runOperation('cra-sbom', presets['cra-sbom']!.defaultPayload);
+    assert.equal(craFail.nodeOutput.gateVerdict, 'BLOCK');
+    assert.equal(craFail.nodeOutput.enisa24hActionRequired, true);
+    const craCounts = craFail.nodeOutput.counts as Record<string, number>;
+    assert.equal(craCounts.missingPurlComponents, 1);
+    assert.equal(craCounts.suppressedByOpenVex, 1);
+    const craPass = wb.runOperation('cra-sbom', presets['cra-sbom']!.cleanPayload);
+    assert.equal(craPass.nodeOutput.gateVerdict, 'PASS');
+
+    // 2. Webhook PII Redactor
+    const piiRes = wb.runOperation('pii-redactor', presets['pii-redactor']!.defaultPayload);
+    const piiManifest = piiRes.nodeOutput.redactionManifest as { totalRedactions: number; zeroLeakVerified: boolean };
+    assert.equal(piiManifest.zeroLeakVerified, true);
+    assert.ok(piiManifest.totalRedactions >= 6);
+    const redactedText = JSON.stringify(piiRes.nodeOutput.redacted);
+    assert.equal(redactedText.includes('elena.bauer@nordlicht-crm.example'), false);
+    assert.equal(redactedText.includes('DE89 3704'), false);
+    assert.equal(redactedText.includes('4242 4242'), false);
+    const piiClean = wb.runOperation('pii-redactor', presets['pii-redactor']!.cleanPayload);
+    assert.equal((piiClean.nodeOutput.redactionManifest as { totalRedactions: number }).totalRedactions, 0);
+
+    // 3. EN 16931 Invoice Pre-Flight
+    const invFail = wb.runOperation('en16931', presets.en16931!.defaultPayload);
+    assert.equal(invFail.nodeOutput.valid, false);
+    const violated = invFail.nodeOutput.violatedRuleCodes as string[];
+    assert.ok(violated.includes('BR-DE-15'));
+    assert.ok(violated.includes('BR-DE-23'));
+    assert.ok(violated.includes('BR-CO-14'));
+    const invPass = wb.runOperation('en16931', presets.en16931!.cleanPayload);
+    assert.equal(invPass.nodeOutput.valid, true);
+    const xxeRes = wb.runOperation('en16931', '<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><rsm:CrossIndustryInvoice/>');
+    assert.equal(xxeRes.nodeOutput.valid, false);
+
+    // 4. Sample n8n Workflow JSON exports for all 3 operations
+    for (const key of ['cra-sbom', 'pii-redactor', 'en16931']) {
+      const wf = wb.buildSampleWorkflow(key);
+      assert.equal(wf.active, false);
+      assert.equal(wf.settings.executionOrder, 'v1');
+      assert.ok(wf.nodes.length >= 6);
+      assert.ok(Object.keys(wf.connections).length >= 3);
+    }
+
+    // 5. XSS payload handled safely without throwing
+    const xssPayload = '<img src=x ' + 'onerror' + '=window.__xss=1>';
+    for (const key of ['cra-sbom', 'pii-redactor', 'en16931']) {
+      const res = wb.runOperation(key, xssPayload);
+      assert.ok(res && typeof res.badge === 'string');
+    }
   });
 });
