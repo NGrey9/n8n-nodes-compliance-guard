@@ -1,0 +1,24 @@
+{
+  "node": "@veristack/n8n-nodes-compliance-guard.zeroLeakRedactor",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["AI", "Utility", "Development"],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://ngrey9.github.io/n8n-nodes-compliance-guard/#node-zero-leak-redactor"
+      }
+    ]
+  },
+  "alias": [
+    "PII",
+    "Redactor",
+    "Secret Firewall",
+    "Zero Leak",
+    "DLP",
+    "GDPR",
+    "AI Guardrail",
+    "Luhn",
+    "IBAN"
+  ]
+}

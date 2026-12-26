@@ -1,0 +1,12 @@
+src/
+tests/
+scripts/
+docs/
+.github/
+.test-dist/
+tsconfig*.json
+.gitignore
+*.tgz
+SECURITY.md
+CONTRIBUTING.md
+CHANGELOG.md

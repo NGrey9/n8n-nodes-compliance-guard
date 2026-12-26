@@ -1,0 +1,79 @@
+{
+  "name": "@veristack/n8n-nodes-compliance-guard",
+  "version": "1.0.0",
+  "description": "n8n Community Nodes for AI Agent Zero-Leak PII/Secret Firewall, Germany 2027 EN 16931 / XRechnung 3.0.2 CII E-Invoice Generator & Validator, and EU CRA Article 14 CycloneDX 1.6 / OpenVEX 24h ENISA Gate",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "n8n-nodes",
+    "ai-agent",
+    "pii-redaction",
+    "secret-scanner",
+    "zero-leak",
+    "xrechnung",
+    "en16931",
+    "e-rechnung",
+    "einvoice",
+    "eu-cra",
+    "cyclonedx",
+    "openvex",
+    "sbom",
+    "compliance",
+    "veristack"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Nguyen Thanh Nhan (VeriStack Studio)",
+    "email": "nguyennhanqng123@gmail.com",
+    "url": "https://ngrey9.github.io/veristack-studio/"
+  },
+  "homepage": "https://ngrey9.github.io/n8n-nodes-compliance-guard/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NGrey9/n8n-nodes-compliance-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NGrey9/n8n-nodes-compliance-guard/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "workflows",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "nodes": [
+      "dist/nodes/ZeroLeakRedactor/ZeroLeakRedactor.node.js",
+      "dist/nodes/En16931EInvoice/En16931EInvoice.node.js",
+      "dist/nodes/CraSbomGate/CraSbomGate.node.js"
+    ]
+  },
+  "scripts": {
+    "clean": "node -e \"const fs=require('node:fs');for(const d of ['dist','.test-dist']){fs.rmSync(d,{recursive:true,force:true});}\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "test": "npm run build && node -e \"require('node:fs').rmSync('.test-dist',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test \".test-dist/tests/*.test.js\"",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "peerDependenciesMeta": {
+    "n8n-workflow": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

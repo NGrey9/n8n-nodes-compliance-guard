@@ -1,0 +1,195 @@
+{
+  "name": "01 — AI Agent Zero-Leak PII & Secret Firewall",
+  "nodes": [
+    {
+      "id": "10000001-0001-4000-8000-000000000001",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-agent-zero-leak",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "10000001-0001-4000-8000-000000000002",
+      "name": "Zero-Leak Redactor",
+      "type": "@veristack/n8n-nodes-compliance-guard.zeroLeakRedactor",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "inputMode": "entireItem",
+        "failOnSecret": false,
+        "redactSecrets": true,
+        "redactPii": true,
+        "redactPayment": true,
+        "redactUrls": true,
+        "options": {
+          "pseudonymize": true
+        }
+      }
+    },
+    {
+      "id": "10000001-0001-4000-8000-000000000003",
+      "name": "IF Critical Secret Detected",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [740, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-critical-secret",
+              "leftValue": "={{ $json.containsCriticalSecret }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "10000001-0001-4000-8000-000000000004",
+      "name": "Respond 403 Secret Blocked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1020, 180],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ blocked: true, riskLevel: $json.riskLevel, auditHash: $json.auditHash, redactionManifest: $json.redactionManifest }) }}",
+        "options": {
+          "responseCode": 403
+        }
+      }
+    },
+    {
+      "id": "10000001-0001-4000-8000-000000000005",
+      "name": "Forward Sanitized Prompt to LLM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 400],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LLM_API_ENDPOINT || 'https://api.openai.com/v1/chat/completions' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.LLM_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: JSON.stringify($json.redacted) }] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "10000001-0001-4000-8000-000000000006",
+      "name": "Respond 200 Sanitized Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1280, 400],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ blocked: false, auditHash: $('Zero-Leak Redactor').item.json.auditHash, llmResponse: $json }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Zero-Leak Redactor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zero-Leak Redactor": {
+      "main": [
+        [
+          {
+            "node": "IF Critical Secret Detected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Critical Secret Detected": {
+      "main": [
+        [
+          {
+            "node": "Respond 403 Secret Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Forward Sanitized Prompt to LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Forward Sanitized Prompt to LLM": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Sanitized Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "10000001-0001-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "package": "@veristack/n8n-nodes-compliance-guard"
+  },
+  "tags": [
+    {
+      "name": "ai-security"
+    },
+    {
+      "name": "zero-leak"
+    },
+    {
+      "name": "veristack"
+    }
+  ]
+}

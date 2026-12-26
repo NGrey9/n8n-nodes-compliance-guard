@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@veristack/n8n-nodes-compliance-guard — n8n Community Nodes for AI Zero-Leak, XRechnung 3.0.2 &amp; EU CRA</title>
+  <meta name="description" content="Open-source MIT n8n Community Nodes with zero runtime dependencies: ZeroLeakRedactor AI Agent PII/Secret Firewall, Germany 2027 XRechnung 3.0.2 / EN 16931 CII E-Invoice Generator &amp; Validator, and EU CRA Article 14 CycloneDX 1.6 / OpenVEX 24h ENISA Gate.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div id="copy-live-status" class="sr-only" aria-live="polite"></div>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true">CG</span>
+        <span class="brand-text">
+          Compliance Guard for n8n
+          <span class="brand-sub">@veristack/n8n-nodes-compliance-guard · MIT v1.0.0</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">
+        Menu
+      </button>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="#nodes">3 Nodes</a></li>
+          <li><a href="#workflows">Workflows</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#compare">MIT vs Agency B2B</a></li>
+          <li><a href="https://github.com/NGrey9/n8n-nodes-compliance-guard" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+          <li><a class="btn btn-primary btn-sm" href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">Agency / B2B</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            MIT Open Source · 0 Runtime Deps · usableAsTool: true
+          </span>
+          <h1>Deterministic Compliance &amp; Zero-Leak Guardrails for n8n Workflows.</h1>
+          <p class="hero-lead">
+            <strong>@veristack/n8n-nodes-compliance-guard</strong> ships three zero-dependency TypeScript n8n Community
+            Nodes built for EU &amp; DACH automation agencies and engineering teams: an <strong>AI Agent PII/Secret Firewall</strong>,
+            a <strong>Germany 2027 XRechnung 3.0.2 / EN 16931 CII E-Invoice engine</strong>, and an
+            <strong>EU CRA Article 14 CycloneDX 1.6 / OpenVEX 24h ENISA Gate</strong>.
+          </p>
+
+          <div class="pkg-copy-bar">
+            <div class="pkg-copy-meta">
+              <span class="pkg-copy-label">n8n Community Node Package Name</span>
+              <code id="pkg-name-value" class="pkg-copy-name">@veristack/n8n-nodes-compliance-guard</code>
+            </div>
+            <button
+              class="btn btn-primary btn-sm copy-btn"
+              type="button"
+              id="copy-pkg-btn"
+              data-copy-target="pkg-name-value"
+              data-label="Copy Package Name"
+            >
+              Copy Package Name
+            </button>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">Install in n8n</a>
+            <a class="btn btn-secondary" href="#workflows">Download 3 Workflows</a>
+            <a class="btn btn-secondary" href="https://github.com/NGrey9/n8n-nodes-compliance-guard" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
+          </div>
+
+          <div class="trust-row">
+            <span>Zero external runtime npm packages</span>
+            <span>All 3 nodes enabled for n8n AI Agents</span>
+            <span>Maintained by Nguyen Thanh Nhan (VeriStack Studio)</span>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Included n8n community nodes manifest">
+          <div class="hero-panel-header">
+            <span>N8N NODES API V1 · COMMONJS</span>
+            <span>3 NODES</span>
+          </div>
+          <ul class="node-ledger">
+            <li class="node-ledger-item">
+              <img class="node-ledger-icon" src="./assets/zeroLeakRedactor.svg" alt="Zero-Leak Redactor icon" width="38" height="38">
+              <div class="node-ledger-body">
+                <strong>Zero-Leak Redactor</strong>
+                <small>Redacts API keys, JWTs, Luhn cards, Mod-97 IBANs, PII &amp; double-encoded URLs before LLM calls.</small>
+              </div>
+              <span class="pill pill-teal">DLP</span>
+            </li>
+            <li class="node-ledger-item">
+              <img class="node-ledger-icon" src="./assets/en16931EInvoice.svg" alt="EN 16931 E-Invoice icon" width="38" height="38">
+              <div class="node-ledger-body">
+                <strong>EN 16931 E-Invoice</strong>
+                <small>BigInt cent-exact XRechnung 3.0.2 CII XML (380/381) + XXE-hardened BR-DE &amp; BR-CO-15 validator.</small>
+              </div>
+              <span class="pill pill-blue">DE 2027</span>
+            </li>
+            <li class="node-ledger-item">
+              <img class="node-ledger-icon" src="./assets/craSbomGate.svg" alt="EU CRA SBOM Gate icon" width="38" height="38">
+              <div class="node-ledger-body">
+                <strong>EU CRA SBOM Gate</strong>
+                <small>CycloneDX 1.6 + CISA KEV + OpenVEX v0.2.0 triage with 24h / 72h / 14d ENISA SLA routing.</small>
+              </div>
+              <span class="pill pill-rose">CRA Art. 14</span>
+            </li>
+          </ul>
+          <p class="panel-footnote">
+            Every node emits deterministic SHA-256 audit hashes or structured rule codes for native n8n <code>IF</code> and <code>Switch</code> routing.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="metrics-strip" aria-label="Package specifications">
+      <div class="container metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value tabular">0 Deps</div>
+          <div class="metric-label">Pure TypeScript compiled to Node.js CommonJS using <code>node:crypto</code> only.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value tabular">3 Nodes</div>
+          <div class="metric-label">Each declares <code>usableAsTool: true</code> with bundled SVG icon &amp; codex metadata.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value tabular">3 Workflows</div>
+          <div class="metric-label">Ready-to-import JSON pipelines cross-checked against compiled node schemas.</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value tabular">MIT $0</div>
+          <div class="metric-label">Permissive commercial license — runs 100% inside your own n8n instance.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="nodes">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Included n8n Community Nodes</span>
+          <h2>Three Deterministic Compliance Engines Built for n8n</h2>
+          <p>
+            Use each node inside standard webhook/ERP pipelines or attach directly to an n8n AI Agent as a deterministic tool.
+            Zero outbound telemetry and zero external third-party runtime dependencies.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-featured" id="node-zero-leak-redactor">
+            <div class="node-card-head">
+              <img class="node-card-icon" src="./assets/zeroLeakRedactor.svg" alt="Zero-Leak Redactor node icon" width="46" height="46">
+              <div>
+                <h3>Zero-Leak Redactor</h3>
+                <code class="node-type-id">.zeroLeakRedactor</code>
+              </div>
+            </div>
+            <p class="card-lead">
+              AI Agent PII &amp; Secret Firewall positioned immediately before OpenAI, Anthropic, Gemini, or HTTP Request nodes.
+            </p>
+            <ul class="feature-list">
+              <li><strong>Secrets &amp; Tokens:</strong> Redacts LLM/SaaS API keys, GitHub/Slack/Google/AWS tokens, JWTs, <code>Bearer</code>/<code>Basic</code> headers, PEM private keys, and DB URLs.</li>
+              <li><strong>Payment &amp; PII:</strong> Luhn (ISO/IEC 7812) + IIN credit cards, ISO 13616 Mod-97 IBANs, emails, and EU/DACH/international phone numbers without false positives on ISO dates or timestamps.</li>
+              <li><strong>Adversarial Nesting:</strong> Recursively sanitizes single- and double-percent-encoded redirect URLs, OAuth hash fragments (<code>#id_token</code>), and stringified JSON prompts.</li>
+              <li><strong>Audit &amp; Blocking:</strong> Emits <code>redactionManifest</code>, non-reversible SHA-256 <code>auditHash</code>, optional pseudonymization, and <code>failOnSecret</code> hard-block.</li>
+            </ul>
+            <div class="card-meta-bar">
+              <span class="pill pill-teal">usableAsTool: true</span>
+              <span class="pill">3 Input Modes</span>
+              <span class="pill">SHA-256 Audit</span>
+            </div>
+          </article>
+
+          <article class="card" id="node-en16931-einvoice">
+            <div class="node-card-head">
+              <img class="node-card-icon" src="./assets/en16931EInvoice.svg" alt="EN 16931 E-Invoice node icon" width="46" height="46">
+              <div>
+                <h3>EN 16931 E-Invoice</h3>
+                <code class="node-type-id">.en16931EInvoice</code>
+              </div>
+            </div>
+            <p class="card-lead">
+              Germany <code>01/01/2027</code> XRechnung 3.0.2 &amp; EN 16931 UN/CEFACT CII XML Generator and Validator with exact <code>BigInt</code> arithmetic.
+            </p>
+            <ul class="feature-list">
+              <li><strong>Cent-Exact Generation:</strong> Generates XRechnung 3.0.2 and ZUGFeRD 2.3 / Factur-X CII XML for Invoice (<code>380</code>) and Credit Note (<code>381</code>) with zero IEEE-754 rounding drift.</li>
+              <li><strong>German &amp; EU Rules:</strong> Enforces KoSIT Leitweg-ID ISO 7064 Mod 97-10, SEPA IBAN Mod-97, and VAT categories (<code>S</code>, <code>AE</code> Reverse Charge, <code>K</code>, <code>E</code>, <code>G</code>).</li>
+              <li><strong>XXE-Hardened Validation:</strong> Raw XML parser unconditionally rejects <code>&lt;!DOCTYPE</code>/<code>&lt;!ENTITY</code> (<code>XML_XXE_PROHIBITED</code>) and nesting bombs (<code>XML_MAX_DEPTH</code>).</li>
+              <li><strong>€0.01 Tamper Detection:</strong> Flags <code>BR-DE-*</code>, <code>BR-CO-10..18</code>, and <code>BR-CO-15</code> math mismatches for instant n8n <code>IF</code> remediation routing.</li>
+            </ul>
+            <div class="card-meta-bar">
+              <span class="pill pill-blue">usableAsTool: true</span>
+              <span class="pill">BigInt Cents</span>
+              <span class="pill">XXE-Hardened</span>
+            </div>
+          </article>
+
+          <article class="card" id="node-cra-sbom-gate">
+            <div class="node-card-head">
+              <img class="node-card-icon" src="./assets/craSbomGate.svg" alt="EU CRA SBOM Gate node icon" width="46" height="46">
+              <div>
+                <h3>EU CRA SBOM Gate</h3>
+                <code class="node-type-id">.craSbomGate</code>
+              </div>
+            </div>
+            <p class="card-lead">
+              Regulation (EU) 2024/2847 (CRA) Article 14 CycloneDX 1.6 SBOM &amp; OpenVEX v0.2.0 triage node with statutory ENISA SLA clocks.
+            </p>
+            <ul class="feature-list">
+              <li><strong>Multi-Ecosystem PURLs:</strong> Validates CycloneDX 1.6 / 1.5 JSON SBOMs across <code>npm</code>, <code>cargo</code>, <code>pypi</code>, <code>maven</code>, <code>golang</code>, <code>nuget</code>, and <code>generic</code> PURLs.</li>
+              <li><strong>Strict OpenVEX v0.2.0:</strong> Filters <code>not_affected</code> and <code>fixed</code> statements while rejecting unjustified <code>not_affected</code> claims by default.</li>
+              <li><strong>24h / 72h / 14d SLA Engine:</strong> Computes Early Warning, Vulnerability Notification, and Final Report deadlines with deterministic UTC clock overrides.</li>
+              <li><strong>Actionable Outputs:</strong> Emits <code>gateVerdict</code> (<code>PASS | WARN | BLOCK</code>), ENISA Early Warning Markdown draft, and Slack/Linear/Jira <code>alertPayload</code>.</li>
+            </ul>
+            <div class="card-meta-bar">
+              <span class="pill pill-rose">usableAsTool: true</span>
+              <span class="pill">CycloneDX 1.6</span>
+              <span class="pill">OpenVEX v0.2.0</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="table-wrap table-spacer">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Node Display Name</th>
+                <th scope="col">Full n8n Type Identifier</th>
+                <th scope="col">Operations / Modes</th>
+                <th scope="col">Key Structured Output Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Zero-Leak Redactor</strong></td>
+                <td><code>@veristack/n8n-nodes-compliance-guard.zeroLeakRedactor</code></td>
+                <td><code>entireItem</code>, <code>field</code>, <code>expression</code></td>
+                <td><code>redacted</code>, <code>blocked</code>, <code>containsCriticalSecret</code>, <code>riskLevel</code>, <code>redactionManifest</code>, <code>auditHash</code></td>
+              </tr>
+              <tr>
+                <td><strong>EN 16931 E-Invoice</strong></td>
+                <td><code>@veristack/n8n-nodes-compliance-guard.en16931EInvoice</code></td>
+                <td><code>generate</code> (XRechnung / CII), <code>validate</code> (raw XML)</td>
+                <td><code>valid</code>, <code>verdict</code>, <code>xml</code>, <code>xmlSha256</code>, <code>profileDetected</code>, <code>violatedRuleCodes</code>, <code>violations</code>, <code>summary</code></td>
+              </tr>
+              <tr>
+                <td><strong>EU CRA SBOM Gate</strong></td>
+                <td><code>@veristack/n8n-nodes-compliance-guard.craSbomGate</code></td>
+                <td>SBOM + KEV/CVE + OpenVEX triage</td>
+                <td><code>gateVerdict</code>, <code>counts</code>, <code>earliestDeadlines</code>, <code>enisaEarlyWarningDraft</code>, <code>alertPayload</code>, <code>auditHash</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflows">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Ready-to-Import Templates</span>
+          <h2>Download 3 Verified n8n Workflow JSON Files</h2>
+          <p>
+            Every workflow is cross-checked in CI against compiled <code>INodeTypeDescription</code> schemas and ready to import via
+            <strong>n8n -&gt; Workflows -&gt; Import from File</strong>.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="workflow-card">
+            <div class="workflow-top">
+              <span class="pill pill-teal">Workflow 01</span>
+              <span class="pill">6 Nodes</span>
+            </div>
+            <h3>AI Agent Zero-Leak Firewall</h3>
+            <p class="workflow-desc">
+              Intercepts inbound AI prompts, pseudonymizes PII, hard-blocks critical API keys with HTTP <code>403</code>, and forwards only sanitized payloads to your LLM endpoint.
+            </p>
+            <div class="pipeline-flow" aria-label="Workflow 01 pipeline">
+              <span class="flow-step">Webhook</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step flow-step-accent">ZeroLeakRedactor</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step">IF Secret?</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step">403 / LLM 200</span>
+            </div>
+            <div class="workflow-actions">
+              <a
+                class="btn btn-primary btn-sm"
+                href="./workflows/01-ai-agent-zero-leak-firewall.json"
+                download="01-ai-agent-zero-leak-firewall.json"
+              >
+                Download JSON
+              </a>
+              <button
+                class="btn btn-secondary btn-sm preview-workflow-btn"
+                type="button"
+                data-workflow-src="./workflows/01-ai-agent-zero-leak-firewall.json"
+                data-workflow-label="01-ai-agent-zero-leak-firewall.json"
+              >
+                Preview JSON
+              </button>
+            </div>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-top">
+              <span class="pill pill-blue">Workflow 02</span>
+              <span class="pill">7 Nodes</span>
+            </div>
+            <h3>Germany 2027 XRechnung Auto-Triage</h3>
+            <p class="workflow-desc">
+              Converts ERP JSON invoices into XRechnung 3.0.2 CII XML, runs round-trip EN 16931 / <code>BR-DE</code> validation, returns HTTP <code>200</code> on compliance or HTTP <code>422</code> remediation details.
+            </p>
+            <div class="pipeline-flow" aria-label="Workflow 02 pipeline">
+              <span class="flow-step">ERP Webhook</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step flow-step-accent">Generate XML</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step flow-step-accent">Validate XML</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step">200 / 422</span>
+            </div>
+            <div class="workflow-actions">
+              <a
+                class="btn btn-primary btn-sm"
+                href="./workflows/02-germany-2027-xrechnung-auto-triage.json"
+                download="02-germany-2027-xrechnung-auto-triage.json"
+              >
+                Download JSON
+              </a>
+              <button
+                class="btn btn-secondary btn-sm preview-workflow-btn"
+                type="button"
+                data-workflow-src="./workflows/02-germany-2027-xrechnung-auto-triage.json"
+                data-workflow-label="02-germany-2027-xrechnung-auto-triage.json"
+              >
+                Preview JSON
+              </button>
+            </div>
+          </article>
+
+          <article class="workflow-card">
+            <div class="workflow-top">
+              <span class="pill pill-rose">Workflow 03</span>
+              <span class="pill">8 Nodes</span>
+            </div>
+            <h3>EU CRA 24h ENISA Alert Pipeline</h3>
+            <p class="workflow-desc">
+              Evaluates release CycloneDX 1.6 SBOMs with OpenVEX filtering, escalates <code>BLOCK</code> verdicts to Slack with HTTP <code>423</code>, queues Linear/Jira triage on <code>WARN</code>, or approves <code>PASS</code>.
+            </p>
+            <div class="pipeline-flow" aria-label="Workflow 03 pipeline">
+              <span class="flow-step">SBOM Webhook</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step flow-step-accent">CraSbomGate</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step">Switch</span>
+              <span class="flow-arrow">-&gt;</span>
+              <span class="flow-step">423 / 202 / 200</span>
+            </div>
+            <div class="workflow-actions">
+              <a
+                class="btn btn-primary btn-sm"
+                href="./workflows/03-eu-cra-24h-enisa-alert-pipeline.json"
+                download="03-eu-cra-24h-enisa-alert-pipeline.json"
+              >
+                Download JSON
+              </a>
+              <button
+                class="btn btn-secondary btn-sm preview-workflow-btn"
+                type="button"
+                data-workflow-src="./workflows/03-eu-cra-24h-enisa-alert-pipeline.json"
+                data-workflow-label="03-eu-cra-24h-enisa-alert-pipeline.json"
+              >
+                Preview JSON
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <div id="workflow-preview" class="workflow-preview" hidden>
+          <div class="workflow-preview-head">
+            <span id="workflow-preview-title" class="workflow-preview-title">Workflow JSON Preview</span>
+            <button id="workflow-preview-close" class="btn btn-secondary btn-sm" type="button">Close Preview</button>
+          </div>
+          <pre class="workflow-preview-code"><code id="workflow-preview-code"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Quickstart &amp; Verification</span>
+          <h2>Install in n8n in Under 60 Seconds</h2>
+          <p>
+            Compatible with Node.js <code>&gt;= 20.0.0</code> (CI verified on Node.js 24 across Linux and Windows) and n8n Community Nodes API v1.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="code-card">
+            <div class="code-card-head">
+              <h3>Option A — n8n GUI (Community Nodes)</h3>
+              <button
+                class="btn btn-secondary btn-sm copy-btn"
+                type="button"
+                data-copy-target="pkg-name-value"
+                data-label="Copy Package"
+              >
+                Copy Package
+              </button>
+            </div>
+            <ol class="steps-list">
+              <li>Open your n8n instance and go to <strong>Settings -&gt; Community Nodes</strong>.</li>
+              <li>Select <strong>Install a community node</strong>.</li>
+              <li>Paste <code>@veristack/n8n-nodes-compliance-guard</code> and confirm installation.</li>
+              <li>Search for <strong>Zero-Leak Redactor</strong>, <strong>EN 16931 E-Invoice</strong>, or <strong>EU CRA SBOM Gate</strong> in the node panel or AI Agent tool selector.</li>
+            </ol>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <h3>Option B — Self-Hosted / Docker CLI</h3>
+              <button
+                class="btn btn-secondary btn-sm copy-btn"
+                type="button"
+                data-copy-target="npm-install-cmd"
+                data-label="Copy Command"
+              >
+                Copy Command
+              </button>
+            </div>
+            <pre><code id="npm-install-cmd">npm install @veristack/n8n-nodes-compliance-guard</code></pre>
+            <p class="panel-footnote">
+              Restart n8n after installation so the loader registers all 3 CommonJS nodes declared in <code>package.json -&gt; n8n.nodes</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>Compliance &amp; Legal Disclaimer:</strong> These n8n nodes are automated technical validation, redaction, and compliance preparation utilities ONLY. They do <strong>not</strong> submit statutory filings to ENISA, national CSIRTs, or tax authorities, and do <strong>not</strong> constitute legal or tax advice. Qualified personnel remain responsible for reviewing generated XML, redaction manifests, and incident drafts prior to official filing.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Open Core &amp; Commercial Support</span>
+          <h2>MIT Free Core vs. Agency Pro &amp; VeriStack B2B</h2>
+          <p>
+            The entire 3-node n8n package and all 3 starter workflows are 100% open-source MIT software with zero paywalls.
+            Teams that want extended multi-client DACH templates or custom ERP/CRA rollout engineering can engage VeriStack Studio directly.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">MIT Free Core ($0)</th>
+                <th scope="col">Agency Pro Pack ($49/yr flat)</th>
+                <th scope="col">VeriStack B2B ($1,500–$15,000)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>3 Core n8n Community Nodes</strong></td>
+                <td>Included (MIT, commercial use allowed)</td>
+                <td>Included + priority compatibility updates</td>
+                <td>Included + custom node extensions</td>
+              </tr>
+              <tr>
+                <td><strong>Starter Workflow Templates</strong></td>
+                <td>3 verified JSON workflows</td>
+                <td>Extended DACH multi-client workflow library</td>
+                <td>Production multi-ERP / Slack / Jira rollout</td>
+              </tr>
+              <tr>
+                <td><strong>AI Agent DLP Rule Sets</strong></td>
+                <td>Built-in secrets, PII, payment &amp; custom regex</td>
+                <td>Curated DACH/EU vertical DLP rule packs</td>
+                <td>Private enterprise DLP governance &amp; audit trails</td>
+              </tr>
+              <tr>
+                <td><strong>Germany 2027 E-Invoicing</strong></td>
+                <td>XRechnung 3.0.2 &amp; EN 16931 CII XML</td>
+                <td>Multi-ERP field mapping templates</td>
+                <td>DATEV EXTF / PEPPOL / GoBD end-to-end integration</td>
+              </tr>
+              <tr>
+                <td><strong>EU CRA Article 14 Ops</strong></td>
+                <td>CycloneDX 1.6 + OpenVEX + 24h SLA node</td>
+                <td>Agency incident routing templates</td>
+                <td>CI/CD SBOM automation + ENISA triage ops</td>
+              </tr>
+              <tr>
+                <td><strong>Support &amp; Contracting</strong></td>
+                <td>GitHub Issues (community)</td>
+                <td>Direct email support (Polar.sh Merchant of Record)</td>
+                <td>Fixed-scope SOW + 14-day bug-fix warranty</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-cta">
+          <div>
+            <strong>Need Agency Pro templates or custom n8n compliance pipelines?</strong><br>
+            Reach out directly to Nguyen Thanh Nhan / VeriStack Studio for honest fixed-scope scoping — zero sales pressure.
+          </div>
+          <div class="callout-actions">
+            <a class="btn btn-primary btn-sm" href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">Request Agency Pro / B2B</a>
+            <a class="btn btn-secondary btn-sm" href="mailto:nguyennhanqng123@gmail.com">Email Maintainer</a>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>AI-Assisted Engineering Disclosure:</strong> Parts of the TypeScript implementation, synthetic test vectors, and documentation were created with AI coding assistance under human architectural oversight and verified via strict TypeScript typechecking, deterministic unit/adversarial tests, and manual review.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>@veristack/n8n-nodes-compliance-guard</strong> · MIT License © 2026 Nguyen Thanh Nhan / VeriStack Studio
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/NGrey9/n8n-nodes-compliance-guard" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms &amp; MIT Notice</a>
+        <a href="https://ngrey9.github.io/veristack-studio/#contact" target="_blank" rel="noopener noreferrer">VeriStack Studio</a>
+        <a href="mailto:nguyennhanqng123@gmail.com">nguyennhanqng123@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

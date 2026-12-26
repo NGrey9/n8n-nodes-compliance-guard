@@ -1,0 +1,24 @@
+{
+  "node": "@veristack/n8n-nodes-compliance-guard.craSbomGate",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Development", "Utility"],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://ngrey9.github.io/n8n-nodes-compliance-guard/#node-cra-sbom-gate"
+      }
+    ]
+  },
+  "alias": [
+    "EU CRA",
+    "Cyber Resilience Act",
+    "CycloneDX",
+    "SBOM",
+    "OpenVEX",
+    "ENISA",
+    "KEV",
+    "Security Gate",
+    "Article 14"
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "name": "03 — EU CRA Article 14 24h ENISA Alert Pipeline",
+  "nodes": [
+    {
+      "id": "30000003-0003-4000-8000-000000000001",
+      "name": "Release SBOM Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 320],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eu-cra-sbom-gate",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000002",
+      "name": "EU CRA SBOM Gate",
+      "type": "@veristack/n8n-nodes-compliance-guard.craSbomGate",
+      "typeVersion": 1,
+      "position": [480, 320],
+      "parameters": {
+        "sbomJson": "={{ $json.body?.sbom || $json.sbom }}",
+        "advisoriesJson": "={{ $json.body?.advisories || $json.advisories || [] }}",
+        "openVexJson": "={{ $json.body?.openVex || $json.openVex || null }}",
+        "blockOnSeverities": ["CRITICAL"],
+        "failOnBlock": false,
+        "options": {
+          "requireVexJustification": true,
+          "includeEmbeddedSbomVulnerabilities": true,
+          "csirtMemberState": "DE"
+        }
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000003",
+      "name": "Route by Gate Verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [760, 320],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "BLOCK",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.gateVerdict }}",
+                    "rightValue": "BLOCK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "WARN",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.gateVerdict }}",
+                    "rightValue": "WARN",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "outputKey": "PASS",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.gateVerdict }}",
+                    "rightValue": "PASS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000004",
+      "name": "Escalate 24h ENISA Alert (Slack)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1060, 140],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_SECURITY_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alertPayload.slackText }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000005",
+      "name": "Respond 423 Release Blocked",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1340, 140],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('EU CRA SBOM Gate').item.json) }}",
+        "options": {
+          "responseCode": 423
+        }
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000006",
+      "name": "Prepare Linear / Jira Triage Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1060, 320],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-title",
+              "name": "ticketTitle",
+              "value": "={{ $json.alertPayload.title }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-body",
+              "name": "ticketDescription",
+              "value": "={{ $json.enisaEarlyWarningDraft.markdownSummary }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-verdict",
+              "name": "gateVerdict",
+              "value": "={{ $json.gateVerdict }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000007",
+      "name": "Respond 202 Triage Warning",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1340, 320],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 202
+        }
+      }
+    },
+    {
+      "id": "30000003-0003-4000-8000-000000000008",
+      "name": "Respond 200 Release Approved",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1060, 500],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ gateVerdict: $json.gateVerdict, auditHash: $json.auditHash, counts: $json.counts }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Release SBOM Webhook": {
+      "main": [
+        [
+          {
+            "node": "EU CRA SBOM Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EU CRA SBOM Gate": {
+      "main": [
+        [
+          {
+            "node": "Route by Gate Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Gate Verdict": {
+      "main": [
+        [
+          {
+            "node": "Escalate 24h ENISA Alert (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Linear / Jira Triage Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 200 Release Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate 24h ENISA Alert (Slack)": {
+      "main": [
+        [
+          {
+            "node": "Respond 423 Release Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Linear / Jira Triage Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond 202 Triage Warning",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30000003-0003-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "package": "@veristack/n8n-nodes-compliance-guard"
+  },
+  "tags": [
+    {
+      "name": "eu-cra"
+    },
+    {
+      "name": "sbom"
+    },
+    {
+      "name": "openvex"
+    },
+    {
+      "name": "enisa"
+    },
+    {
+      "name": "veristack"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="EU CRA SBOM Gate">
+  <rect width="64" height="64" rx="14" fill="#B91C1C"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#FEE2E2" stroke-width="2.5" stroke-opacity="0.45"/>
+  <circle cx="32" cy="32" r="11" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.75"/>
+  <path d="M32 32L45 19" stroke="#FDE047" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3.5" fill="#FFFFFF"/>
+  <circle cx="44" cy="20" r="3.2" fill="#FDE047"/>
+  <path d="M18 49H46" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+</svg>

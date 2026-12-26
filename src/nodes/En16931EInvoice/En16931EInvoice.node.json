@@ -1,0 +1,24 @@
+{
+  "node": "@veristack/n8n-nodes-compliance-guard.en16931EInvoice",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Finance & Accounting", "Utility"],
+  "resources": {
+    "primaryDocumentation": [
+      {
+        "url": "https://ngrey9.github.io/n8n-nodes-compliance-guard/#node-en16931-einvoice"
+      }
+    ]
+  },
+  "alias": [
+    "XRechnung",
+    "E-Rechnung",
+    "EN 16931",
+    "ZUGFeRD",
+    "Factur-X",
+    "CII XML",
+    "Leitweg-ID",
+    "Reverse Charge",
+    "Germany 2027"
+  ]
+}

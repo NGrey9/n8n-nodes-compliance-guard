@@ -1,0 +1,229 @@
+{
+  "name": "02 — Germany 2027 XRechnung 3.0.2 Auto-Generate & Triage",
+  "nodes": [
+    {
+      "id": "20000002-0002-4000-8000-000000000001",
+      "name": "ERP Invoice Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xrechnung-2027-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000002",
+      "name": "Generate XRechnung 3.0.2 XML",
+      "type": "@veristack/n8n-nodes-compliance-guard.en16931EInvoice",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "parameters": {
+        "operation": "generate",
+        "profile": "XRECHNUNG_3_0",
+        "invoiceJson": "={{ $json.body || $json }}",
+        "strictMode": false
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000003",
+      "name": "Validate EN 16931 XML",
+      "type": "@veristack/n8n-nodes-compliance-guard.en16931EInvoice",
+      "typeVersion": 1,
+      "position": [720, 300],
+      "parameters": {
+        "operation": "validate",
+        "xmlInput": "={{ $json.xml }}",
+        "expectedProfile": "XRECHNUNG_3_0",
+        "requireLeitwegId": false,
+        "failOnInvalid": false
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000004",
+      "name": "IF Valid EN 16931?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [980, 300],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-en16931-valid",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000005",
+      "name": "Respond 200 Compliant XRechnung",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1260, 180],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: 'COMPLIANT', profile: $json.profileDetected, summary: $json.summary, xmlSha256: $json.xmlSha256, xml: $('Generate XRechnung 3.0.2 XML').item.json.xml }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000006",
+      "name": "Prepare Finance Remediation Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1260, 420],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-status",
+              "name": "status",
+              "value": "COMPLIANCE_VIOLATION",
+              "type": "string"
+            },
+            {
+              "id": "assign-codes",
+              "name": "violatedRuleCodes",
+              "value": "={{ $json.violatedRuleCodes }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-violations",
+              "name": "violations",
+              "value": "={{ $json.violations }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-hash",
+              "name": "xmlSha256",
+              "value": "={{ $json.xmlSha256 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "20000002-0002-4000-8000-000000000007",
+      "name": "Respond 422 Rule Violations",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1520, 420],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    }
+  ],
+  "connections": {
+    "ERP Invoice Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generate XRechnung 3.0.2 XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate XRechnung 3.0.2 XML": {
+      "main": [
+        [
+          {
+            "node": "Validate EN 16931 XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate EN 16931 XML": {
+      "main": [
+        [
+          {
+            "node": "IF Valid EN 16931?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Valid EN 16931?": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 Compliant XRechnung",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Finance Remediation Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Finance Remediation Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond 422 Rule Violations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "20000002-0002-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "package": "@veristack/n8n-nodes-compliance-guard"
+  },
+  "tags": [
+    {
+      "name": "xrechnung"
+    },
+    {
+      "name": "en16931"
+    },
+    {
+      "name": "germany-2027"
+    },
+    {
+      "name": "veristack"
+    }
+  ]
+}
